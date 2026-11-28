@@ -63,18 +63,21 @@ def apply_variant_media(shop, token, product_id, assignments):
     }
     """
 
-    result = graphql(
-        shop,
-        token,
-        mutation,
-        {
-            "productId": product_id,
-            "variantMedia": assignments,
-        },
-    )["productVariantAppendMedia"]
+    for start in range(0, len(assignments), 100):
+        batch = assignments[start : start + 100]
 
-    if result["userErrors"]:
-        raise RuntimeError(result["userErrors"])
+        result = graphql(
+            shop,
+            token,
+            mutation,
+            {
+                "productId": product_id,
+                "variantMedia": batch,
+            },
+        )["productVariantAppendMedia"]
+
+        if result["userErrors"]:
+            raise RuntimeError(result["userErrors"])
 
     return len(assignments)
 
