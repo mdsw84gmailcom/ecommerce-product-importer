@@ -46,6 +46,7 @@ def main():
 
     shop, client_id, secret = get_shopify_config()
     token = get_access_token(shop, client_id, secret)
+    tshirt_collection_id = get_tshirt_collection(shop, token)
     live = fetch_products(shop, token)
 
     live_handles = {p["handle"] for p in live}
@@ -60,6 +61,9 @@ def main():
         raise SystemExit(f"SKU collisions: {sorted(collisions)}")
 
     plans = build_dj_create_plans(preview, set(new["Handle"]))
+    for plan in plans:
+        if "fritid-tshirt-pike" in plan.product_create["tags"]:
+            plan.product_create["collectionsToJoin"] = [tshirt_collection_id]
 
     if args.test:
         selected = []
@@ -81,8 +85,8 @@ def main():
                 raise SystemExit("Missing suitable test product")
 
             selected.append(candidates[0])
-    else:
-        selected = plans[: args.limit]
+        else:
+            selected = plans[: args.limit]
 
     print("Mode:", "APPLY" if args.apply else "DRY_RUN")
     print("New products:", len(plans))
@@ -116,6 +120,29 @@ def main():
 
             count = sync_variant_media(shop, token, result.product_id, expected)
             print("Verified image assignments:", count)
+
+
+def get_tshirt_collection(shop, token):
+    from scripts.dj_shopify_collections_preview import graphql
+
+    query = """
+    query {
+        collectionByHandle(handle: "fritid-t-shirt-pike") {
+        id
+        title
+        ruleSet {
+            appliedDisjunctively
+        }
+        }
+    }
+    """
+
+    collection = graphql(shop, token, query, {})["collectionByHandle"]
+
+    if not collection or collection["ruleSet"] is not None:
+        raise RuntimeError("Expected manual T-shirt collection")
+
+    return collection["id"]
 
 
 if __name__ == "__main__":
