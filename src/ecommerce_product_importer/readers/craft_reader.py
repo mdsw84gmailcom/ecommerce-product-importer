@@ -62,21 +62,48 @@ def read_excel(path: Path) -> dict[str, dict]:
         workbook.close()
 
 
+def read_craft_tags(path: Path) -> dict[str, str]:
+    workbook = load_workbook(path, read_only=True, data_only=True)
+
+    try:
+        rows = workbook.active.values
+        headers = next(rows)
+
+        return {
+            str(row["Product number"]): str(row["Tags"] or "")
+            for values in rows
+            if (row := dict(zip(headers, values)))["Product number"]
+        }
+    finally:
+        workbook.close()
+
+
 def read_craft_export(full_path: Path, sale_path: Path) -> list[dict]:
     full = read_excel(full_path)
     sale = read_excel(sale_path)
+    tags = read_craft_tags(full_path.parent / "craft_tags.xlsx")
 
-    if missing := sale.keys() - full.keys():
-        raise ValueError(f"Unknown sale SKUs: {sorted(missing)}")
-
+    catalog = {**full, **sale}
     products = []
 
-    for sku, row in full.items():
+    for sku, row in catalog.items():
         if sku in EXCLUDED_DUPLICATE_SKUS:
             continue
+
+        product_id = str(row["Product number"])
+
+        if product_id not in tags:
+            raise ValueError(f"Missing product tags: {product_id}")
+
+        tag = str(row.get("Tags") or tags[product_id]).casefold()
+
         is_sale = sku in sale
+        is_outgoing = tag == "outlet"
+        is_upcoming = tag in {"upcomming", "upcoming"}
+        tracked = is_sale or is_outgoing or is_upcoming
+
         recommended = Decimal(str(row["Rek. ut"]))
-        cost = Decimal(str((sale[sku] if is_sale else row)["ÅF-pris"]))
+        cost = Decimal(str(row["ÅF-pris"]))
 
         price = (
             (cost * Decimal("2.5")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
@@ -91,11 +118,13 @@ def read_craft_export(full_path: Path, sale_path: Path) -> list[dict]:
             {
                 **row,
                 "is_sale": is_sale,
+                "is_outgoing": is_outgoing,
+                "is_upcoming": is_upcoming,
                 "price": price,
                 "compare_at_price": recommended if is_sale else None,
-                "inventory_tracked": is_sale,
-                "inventory_quantity": 0 if is_sale else None,
-                "inventory_policy": "DENY" if is_sale else "CONTINUE",
+                "inventory_tracked": tracked,
+                "inventory_quantity": 0 if tracked else None,
+                "inventory_policy": "DENY" if tracked else "CONTINUE",
             }
         )
 
