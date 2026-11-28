@@ -106,6 +106,8 @@ def build_craft_shopify_preview(rows: list[dict]) -> pd.DataFrame:
                 "Tags": ",".join(
                     craft_category_tags(row["Category (sv)"])
                     + (["sale"] if row["is_sale"] else [])
+                    + (["outgoing"] if row["is_outgoing"] else [])
+                    + (["upcoming"] if row["is_upcoming"] else [])
                 ),
                 "Option1 Name": "Färg",
                 "Option1 Value": color,

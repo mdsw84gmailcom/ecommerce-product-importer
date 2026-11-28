@@ -85,8 +85,8 @@ def main():
                 raise SystemExit("Missing suitable test product")
 
             selected.append(candidates[0])
-        else:
-            selected = plans[: args.limit]
+    else:
+        selected = plans[: args.limit]
 
     print("Mode:", "APPLY" if args.apply else "DRY_RUN")
     print("New products:", len(plans))
