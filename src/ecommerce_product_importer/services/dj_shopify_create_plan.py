@@ -61,6 +61,23 @@ def _variant_payload(
     if not pd.isna(barcode) and str(barcode).strip():
         payload["barcode"] = str(barcode).strip()
 
+    tracked = row.get("Inventory Tracked", False)
+    if not pd.isna(tracked):
+        payload["inventoryItem"]["tracked"] = bool(tracked)
+
+    compare_at = row.get("Compare At Price")
+    if not pd.isna(compare_at):
+        payload["compareAtPrice"] = f"{compare_at:.2f}"
+
+    policy = row.get("Inventory Policy")
+    if not pd.isna(policy):
+        payload["inventoryPolicy"] = str(policy)
+
+    media_src = row.get("Variant Image")
+
+    if not pd.isna(media_src) and str(media_src).strip():
+        payload["mediaSrc"] = [str(media_src).strip()]
+
     return payload
 
 

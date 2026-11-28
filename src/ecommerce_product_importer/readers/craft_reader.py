@@ -3,7 +3,6 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-
 REQUIRED_COLUMNS = {
     "Product name (sv)",
     "Product number",
@@ -22,6 +21,14 @@ REQUIRED_COLUMNS = {
     "Sku",
     "Ean",
     "Active",
+}
+
+EXCLUDED_DUPLICATE_SKUS = {
+    "1916631-950000-S/M",
+    "1916631-999000-4",
+    "1916633-950000-4",
+    "1916712-999000-4",
+    "1916713-999000-S/M",
 }
 
 
@@ -65,6 +72,8 @@ def read_craft_export(full_path: Path, sale_path: Path) -> list[dict]:
     products = []
 
     for sku, row in full.items():
+        if sku in EXCLUDED_DUPLICATE_SKUS:
+            continue
         is_sale = sku in sale
         recommended = Decimal(str(row["Rek. ut"]))
         cost = Decimal(str((sale[sku] if is_sale else row)["ÅF-pris"]))
