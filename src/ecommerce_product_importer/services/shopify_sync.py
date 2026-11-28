@@ -29,7 +29,7 @@ def get_shopify_config() -> tuple[str, str]:
 
 def get_graphql_url(shop: str) -> str:
     """Build the Shopify Admin GraphQL endpoint."""
-    return f"https://{shop}/admin/api/" f"{SHOPIFY_API_VERSION}/graphql.json"
+    return f"https://{shop}/admin/api/{SHOPIFY_API_VERSION}/graphql.json"
 
 
 def get_access_token(

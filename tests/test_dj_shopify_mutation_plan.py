@@ -87,15 +87,11 @@ def test_mutation_plan_is_ordered_and_uses_runtime_placeholders() -> None:
 
     create = operations[2]
     assert create.variables["productId"] == "$PRODUCT_ID"
-    assert create.variables["variants"][0]["inventoryItem"]["sku"] == (
-        "410001-00-06"
-    )
+    assert create.variables["variants"][0]["inventoryItem"]["sku"] == ("410001-00-06")
 
 
 def test_single_variant_product_has_no_bulk_create_operation() -> None:
-    operations = build_dj_mutation_plan(
-        [create_plan(additional_variants=False)]
-    )
+    operations = build_dj_mutation_plan([create_plan(additional_variants=False)])
 
     assert [operation.mutation_name for operation in operations] == [
         "productCreate",

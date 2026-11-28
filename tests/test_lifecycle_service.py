@@ -51,9 +51,7 @@ def test_product_can_be_new_and_sale() -> None:
         make_lifecycle(supplier_tags=("New", "Outlet")),
         today=TODAY,
     )
-    assert result.statuses == frozenset(
-        {LifecycleStatus.NEW, LifecycleStatus.SALE}
-    )
+    assert result.statuses == frozenset({LifecycleStatus.NEW, LifecycleStatus.SALE})
     assert result.shopify_tags == frozenset({"new", "sale"})
 
 

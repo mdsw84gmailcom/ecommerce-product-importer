@@ -30,18 +30,14 @@ def change_row(change_type: str, **overrides) -> dict:
 
 
 def test_new_sku_requires_review() -> None:
-    plan = build_dj_shopify_dry_run_plan(
-        pd.DataFrame([change_row("NEW_SKU")])
-    )
+    plan = build_dj_shopify_dry_run_plan(pd.DataFrame([change_row("NEW_SKU")]))
 
     assert plan.iloc[0]["action"] == "CREATE_OR_REVIEW_VARIANT"
     assert bool(plan.iloc[0]["auto_apply_allowed"]) is False
 
 
 def test_removed_sku_is_never_auto_applied() -> None:
-    plan = build_dj_shopify_dry_run_plan(
-        pd.DataFrame([change_row("REMOVED_SKU")])
-    )
+    plan = build_dj_shopify_dry_run_plan(pd.DataFrame([change_row("REMOVED_SKU")]))
 
     assert plan.iloc[0]["action"] == "REVIEW_REMOVAL"
     assert plan.iloc[0]["risk"] == "HIGH"
@@ -49,9 +45,7 @@ def test_removed_sku_is_never_auto_applied() -> None:
 
 
 def test_price_change_requires_review() -> None:
-    plan = build_dj_shopify_dry_run_plan(
-        pd.DataFrame([change_row("PRICE_CHANGED")])
-    )
+    plan = build_dj_shopify_dry_run_plan(pd.DataFrame([change_row("PRICE_CHANGED")]))
 
     assert plan.iloc[0]["action"] == "REVIEW_PRICE_UPDATE"
     assert plan.iloc[0]["risk"] == "HIGH"
@@ -77,9 +71,7 @@ def test_lifecycle_tag_change_can_be_auto_apply_eligible() -> None:
 
 
 def test_unknown_change_is_safe_by_default() -> None:
-    plan = build_dj_shopify_dry_run_plan(
-        pd.DataFrame([change_row("SOMETHING_NEW")])
-    )
+    plan = build_dj_shopify_dry_run_plan(pd.DataFrame([change_row("SOMETHING_NEW")]))
 
     assert plan.iloc[0]["action"] == "REVIEW_UNKNOWN_CHANGE"
     assert bool(plan.iloc[0]["auto_apply_allowed"]) is False
@@ -87,9 +79,7 @@ def test_unknown_change_is_safe_by_default() -> None:
 
 def test_missing_columns_are_rejected() -> None:
     with pytest.raises(ValueError, match="Missing required"):
-        build_dj_shopify_dry_run_plan(
-            pd.DataFrame([{"change_type": "NEW_SKU"}])
-        )
+        build_dj_shopify_dry_run_plan(pd.DataFrame([{"change_type": "NEW_SKU"}]))
 
 
 def test_summary_and_save(tmp_path: Path) -> None:

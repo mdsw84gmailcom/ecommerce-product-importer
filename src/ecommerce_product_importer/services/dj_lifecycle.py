@@ -51,7 +51,4 @@ def evaluate_dj_rows(
     today: date | None = None,
 ) -> list[EvaluatedDJProductRow]:
     """Evaluate lifecycle state for all D&J rows."""
-    return [
-        evaluate_dj_row(row, today=today)
-        for row in rows
-    ]
+    return [evaluate_dj_row(row, today=today) for row in rows]

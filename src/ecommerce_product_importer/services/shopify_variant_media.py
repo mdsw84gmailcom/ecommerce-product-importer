@@ -1,0 +1,143 @@
+from pathlib import PurePosixPath
+from urllib.parse import unquote, urlparse
+
+
+def image_filename(url: str) -> str:
+    name = PurePosixPath(unquote(urlparse(url).path)).name
+    return name.replace("%20", "_20").replace(" ", "_20").casefold()
+
+
+def build_variant_media_plan(product: dict, expected: dict) -> list[dict]:
+    images = {}
+
+    for media in product["media"]["nodes"]:
+        if media["status"] != "READY" or not media.get("image"):
+            continue
+
+        name = image_filename(media["image"]["url"])
+        images.setdefault(name, []).append(media["id"])
+
+    assignments = []
+
+    for variant in product["variants"]["nodes"]:
+        sku = variant["sku"]
+
+        if sku not in expected:
+            raise ValueError(f"Unknown SKU: {sku}")
+
+        name = image_filename(expected[sku])
+        matches = images.get(name, [])
+
+        if len(matches) != 1:
+            raise ValueError(f"Missing or ambiguous image: {sku} | {name}")
+
+        current = variant.get("image")
+
+        if current and image_filename(current["url"]) == name:
+            continue
+
+        assignments.append(
+            {
+                "variantId": variant["id"],
+                "mediaIds": matches,
+            }
+        )
+
+    return assignments
+
+
+def apply_variant_media(shop, token, product_id, assignments):
+    if not assignments:
+        return 0
+
+    from scripts.dj_shopify_collections_preview import graphql
+
+    mutation = """
+    mutation ($productId: ID!, $variantMedia: [ProductVariantAppendMediaInput!]!) {
+      productVariantAppendMedia(
+        productId: $productId
+        variantMedia: $variantMedia
+      ) {
+        userErrors { field message }
+      }
+    }
+    """
+
+    result = graphql(
+        shop,
+        token,
+        mutation,
+        {
+            "productId": product_id,
+            "variantMedia": assignments,
+        },
+    )["productVariantAppendMedia"]
+
+    if result["userErrors"]:
+        raise RuntimeError(result["userErrors"])
+
+    return len(assignments)
+
+
+def sync_variant_media(shop, token, product_id, expected):
+    import time
+
+    from scripts.dj_shopify_collections_preview import graphql
+
+    query = """
+    query ($id: ID!) {
+      product(id: $id) {
+        media(first: 250) {
+          nodes {
+            id
+            status
+            ... on MediaImage {
+              image { url }
+            }
+          }
+          pageInfo { hasNextPage }
+        }
+        variants(first: 250) {
+          nodes {
+            id
+            sku
+            image { url }
+          }
+          pageInfo { hasNextPage }
+        }
+      }
+    }
+    """
+
+    for _ in range(30):
+        product = graphql(shop, token, query, {"id": product_id})["product"]
+
+        if product is None:
+            raise RuntimeError("Product not found")
+
+        for key in ("media", "variants"):
+            if product[key]["pageInfo"]["hasNextPage"]:
+                raise RuntimeError(f"Pagination required: {key}")
+
+        media = product["media"]["nodes"]
+
+        if any(m["status"] == "FAILED" for m in media):
+            raise RuntimeError("Shopify image processing failed")
+
+        if media and all(m["status"] == "READY" for m in media):
+            plan = build_variant_media_plan(product, expected)
+            count = apply_variant_media(shop, token, product_id, plan)
+
+            for _ in range(10):
+                verified = graphql(shop, token, query, {"id": product_id})["product"]
+
+                if not build_variant_media_plan(verified, expected):
+                    return count
+
+                time.sleep(2)
+
+            raise RuntimeError("Image verification failed")
+
+        time.sleep(2)
+
+    raise RuntimeError("Images not ready")

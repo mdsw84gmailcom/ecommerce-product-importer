@@ -90,9 +90,7 @@ def test_evaluate_future_dj_row() -> None:
         today=TODAY,
     )
 
-    assert evaluated.lifecycle.statuses == frozenset(
-        {LifecycleStatus.UPCOMING}
-    )
+    assert evaluated.lifecycle.statuses == frozenset({LifecycleStatus.UPCOMING})
     assert evaluated.lifecycle.shopify_tags == frozenset({"upcoming"})
 
 

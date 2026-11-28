@@ -116,9 +116,7 @@ def test_apply_executes_create_then_update(monkeypatch) -> None:
                             "id": "gid://shopify/Product/1",
                             "status": "DRAFT",
                             "variants": {
-                                "nodes": [
-                                    {"id": "gid://shopify/ProductVariant/2"}
-                                ]
+                                "nodes": [{"id": "gid://shopify/ProductVariant/2"}]
                             },
                         },
                         "userErrors": [],
@@ -128,9 +126,7 @@ def test_apply_executes_create_then_update(monkeypatch) -> None:
             {
                 "data": {
                     "productVariantsBulkUpdate": {
-                        "productVariants": [
-                            {"id": "gid://shopify/ProductVariant/2"}
-                        ],
+                        "productVariants": [{"id": "gid://shopify/ProductVariant/2"}],
                         "userErrors": [],
                     }
                 }
@@ -172,6 +168,4 @@ def test_apply_executes_create_then_update(monkeypatch) -> None:
         "productVariantsBulkUpdate",
     )
     assert seen_variables[1]["productId"] == "gid://shopify/Product/1"
-    assert seen_variables[1]["variants"][0]["id"] == (
-        "gid://shopify/ProductVariant/2"
-    )
+    assert seen_variables[1]["variants"][0]["id"] == ("gid://shopify/ProductVariant/2")

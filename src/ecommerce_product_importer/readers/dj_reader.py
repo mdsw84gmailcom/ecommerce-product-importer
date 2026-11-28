@@ -98,11 +98,7 @@ def _split(value: Any, separator: str = ",") -> tuple[str, ...]:
     if value in (None, ""):
         return ()
 
-    return tuple(
-        item.strip()
-        for item in str(value).split(separator)
-        if item.strip()
-    )
+    return tuple(item.strip() for item in str(value).split(separator) if item.strip())
 
 
 def read_dj_export(file_path: Path) -> list[DJProductRow]:
@@ -116,9 +112,7 @@ def read_dj_export(file_path: Path) -> list[DJProductRow]:
     workbook = load_workbook(file_path, data_only=True, read_only=True)
     worksheet = workbook.active
 
-    header_values = next(
-        worksheet.iter_rows(min_row=1, max_row=1, values_only=True)
-    )
+    header_values = next(worksheet.iter_rows(min_row=1, max_row=1, values_only=True))
     headers = [_text(value) for value in header_values]
     column_index = {name: index for index, name in enumerate(headers)}
 
@@ -143,9 +137,7 @@ def read_dj_export(file_path: Path) -> list[DJProductRow]:
             continue
 
         if not product_id:
-            raise ValueError(
-                f"D&J row with SKU {sku!r} is missing Product number"
-            )
+            raise ValueError(f"D&J row with SKU {sku!r} is missing Product number")
 
         if not sku:
             raise ValueError(f"D&J product {product_id!r} is missing SKU")
@@ -169,9 +161,7 @@ def read_dj_export(file_path: Path) -> list[DJProductRow]:
                 ),
                 season=_optional_text(value(row, "Season")),
                 tags=_split(value(row, "Tags"), separator=";"),
-                packaging_comment=_optional_text(
-                    value(row, "Packaging Comment (sv)")
-                ),
+                packaging_comment=_optional_text(value(row, "Packaging Comment (sv)")),
                 presentation_date=_date(value(row, "Presentation date")),
                 color=_text(value(row, "Color (sv)")),
                 color_code=_text(value(row, "Color code")),

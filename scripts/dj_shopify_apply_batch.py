@@ -178,7 +178,7 @@ def main() -> None:
 
     if failed:
         raise SystemExit(
-            "Import stopped. Inspect Shopify and the log " "before restarting."
+            "Import stopped. Inspect Shopify and the log before restarting."
         )
 
 

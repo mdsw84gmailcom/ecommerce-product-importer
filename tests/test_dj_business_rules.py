@@ -65,9 +65,7 @@ def test_price_review_does_not_calculate_shopify_price() -> None:
 
 
 def test_missing_prices_are_supported() -> None:
-    review = build_dj_price_review(
-        [row(dealer_price=None, recommended_price=None)]
-    )
+    review = build_dj_price_review([row(dealer_price=None, recommended_price=None)])
 
     assert review.iloc[0]["recommended_to_dealer_ratio"] is None
 

@@ -79,9 +79,7 @@ def test_summary_counts_multiple_statuses() -> None:
     rows = [
         make_evaluated(
             sku="A",
-            statuses=frozenset(
-                {LifecycleStatus.NEW, LifecycleStatus.SALE}
-            ),
+            statuses=frozenset({LifecycleStatus.NEW, LifecycleStatus.SALE}),
             shopify_tags=frozenset({"new", "sale"}),
         ),
         make_evaluated(

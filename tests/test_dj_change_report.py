@@ -52,9 +52,7 @@ def test_price_change() -> None:
 
 def test_status_and_shopify_tag_change() -> None:
     previous = make_report([base_row(statuses="ACTIVE", shopify_tags="")])
-    current = make_report(
-        [base_row(statuses="SALE", shopify_tags="sale")]
-    )
+    current = make_report([base_row(statuses="SALE", shopify_tags="sale")])
 
     changes = compare_dj_status_reports(previous, current)
 

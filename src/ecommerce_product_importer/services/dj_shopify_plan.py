@@ -50,9 +50,7 @@ def build_dj_shopify_dry_run_plan(
     missing = required - set(changes.columns)
     if missing:
         missing_text = ", ".join(sorted(missing))
-        raise ValueError(
-            f"Missing required D&J change columns: {missing_text}"
-        )
+        raise ValueError(f"Missing required D&J change columns: {missing_text}")
 
     actions: list[dict] = []
 

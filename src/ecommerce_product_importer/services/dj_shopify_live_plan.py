@@ -22,8 +22,7 @@ def _prepare_dj_variant_input(preview: pd.DataFrame) -> pd.DataFrame:
     missing = required - set(preview.columns)
     if missing:
         raise ValueError(
-            "D&J preview is missing required columns: "
-            + ", ".join(sorted(missing))
+            "D&J preview is missing required columns: " + ", ".join(sorted(missing))
         )
 
     result = preview.copy()
@@ -44,9 +43,7 @@ def _filter_live_dj_products(live: pd.DataFrame) -> pd.DataFrame:
     if "handle" not in live.columns:
         raise ValueError("Live Shopify dataframe is missing handle")
 
-    return live[
-        live["handle"].fillna("").astype(str).str.startswith("dj-")
-    ].copy()
+    return live[live["handle"].fillna("").astype(str).str.startswith("dj-")].copy()
 
 
 def build_dj_live_dry_run_plan(

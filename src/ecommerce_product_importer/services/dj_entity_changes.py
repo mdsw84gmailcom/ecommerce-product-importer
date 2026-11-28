@@ -25,9 +25,7 @@ def _validate_report(name: str, frame: pd.DataFrame) -> None:
     missing = required - set(frame.columns)
     if missing:
         missing_text = ", ".join(sorted(missing))
-        raise ValueError(
-            f"Missing required columns in {name} report: {missing_text}"
-        )
+        raise ValueError(f"Missing required columns in {name} report: {missing_text}")
 
 
 def _normalize_color_code(value) -> str:

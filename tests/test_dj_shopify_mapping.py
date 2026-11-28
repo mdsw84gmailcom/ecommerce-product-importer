@@ -89,8 +89,7 @@ def test_images_are_unique_and_main_image_first() -> None:
     preview = build_dj_shopify_preview(evaluated)
 
     assert preview.iloc[0]["Image URLs"] == (
-        "https://example.com/1.jpg;"
-        "https://example.com/2.jpg"
+        "https://example.com/1.jpg;https://example.com/2.jpg"
     )
 
 

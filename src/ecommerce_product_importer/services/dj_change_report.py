@@ -63,9 +63,7 @@ def compare_dj_status_reports(
 
         if frame["sku"].duplicated().any():
             duplicates = frame.loc[frame["sku"].duplicated(), "sku"].tolist()
-            raise ValueError(
-                f"Duplicate SKU values in {name} report: {duplicates[:5]}"
-            )
+            raise ValueError(f"Duplicate SKU values in {name} report: {duplicates[:5]}")
 
     old = previous.set_index("sku", drop=False)
     new = current.set_index("sku", drop=False)
@@ -78,15 +76,11 @@ def compare_dj_status_reports(
         new_row = new.loc[sku] if sku in new.index else None
 
         if old_row is None:
-            changes.append(
-                _build_change_row("NEW_SKU", sku, None, new_row)
-            )
+            changes.append(_build_change_row("NEW_SKU", sku, None, new_row))
             continue
 
         if new_row is None:
-            changes.append(
-                _build_change_row("REMOVED_SKU", sku, old_row, None)
-            )
+            changes.append(_build_change_row("REMOVED_SKU", sku, old_row, None))
             continue
 
         old_dealer = _normalize_price(old_row["dealer_price"])
@@ -95,26 +89,17 @@ def compare_dj_status_reports(
         new_rrp = _normalize_price(new_row["recommended_price"])
 
         if old_dealer != new_dealer or old_rrp != new_rrp:
-            changes.append(
-                _build_change_row("PRICE_CHANGED", sku, old_row, new_row)
-            )
+            changes.append(_build_change_row("PRICE_CHANGED", sku, old_row, new_row))
 
-        if (
-            _normalize(old_row["color"]) != _normalize(new_row["color"])
-            or _normalize(old_row["size"]) != _normalize(new_row["size"])
-        ):
-            changes.append(
-                _build_change_row("VARIANT_CHANGED", sku, old_row, new_row)
-            )
+        if _normalize(old_row["color"]) != _normalize(new_row["color"]) or _normalize(
+            old_row["size"]
+        ) != _normalize(new_row["size"]):
+            changes.append(_build_change_row("VARIANT_CHANGED", sku, old_row, new_row))
 
         if _normalize(old_row["statuses"]) != _normalize(new_row["statuses"]):
-            changes.append(
-                _build_change_row("STATUS_CHANGED", sku, old_row, new_row)
-            )
+            changes.append(_build_change_row("STATUS_CHANGED", sku, old_row, new_row))
 
-        if _normalize(old_row["shopify_tags"]) != _normalize(
-            new_row["shopify_tags"]
-        ):
+        if _normalize(old_row["shopify_tags"]) != _normalize(new_row["shopify_tags"]):
             changes.append(
                 _build_change_row("SHOPIFY_TAGS_CHANGED", sku, old_row, new_row)
             )
@@ -134,7 +119,9 @@ def _build_change_row(
         "change_type": change_type,
         "sku": sku,
         "product_id": _normalize(source["product_id"]) if source is not None else "",
-        "product_name": _normalize(source["product_name"]) if source is not None else "",
+        "product_name": _normalize(source["product_name"])
+        if source is not None
+        else "",
         "old_color": _normalize(old_row["color"]) if old_row is not None else "",
         "new_color": _normalize(new_row["color"]) if new_row is not None else "",
         "old_size": _normalize(old_row["size"]) if old_row is not None else "",
@@ -146,10 +133,14 @@ def _build_change_row(
             _normalize_price(new_row["dealer_price"]) if new_row is not None else None
         ),
         "old_recommended_price": (
-            _normalize_price(old_row["recommended_price"]) if old_row is not None else None
+            _normalize_price(old_row["recommended_price"])
+            if old_row is not None
+            else None
         ),
         "new_recommended_price": (
-            _normalize_price(new_row["recommended_price"]) if new_row is not None else None
+            _normalize_price(new_row["recommended_price"])
+            if new_row is not None
+            else None
         ),
         "old_statuses": (
             _normalize(old_row["statuses"]) if old_row is not None else ""

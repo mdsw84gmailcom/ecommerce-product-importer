@@ -35,10 +35,7 @@ def evaluate_lifecycle(
             shopify_tags=frozenset(),
         )
 
-    if (
-        lifecycle.available_from is not None
-        and lifecycle.available_from > current_date
-    ):
+    if lifecycle.available_from is not None and lifecycle.available_from > current_date:
         return LifecycleResult(
             statuses=frozenset({LifecycleStatus.UPCOMING}),
             shopify_tags=frozenset({"upcoming"}),
@@ -53,23 +50,18 @@ def evaluate_lifecycle(
 
     supplier_marks_sale = bool(tags & SALE_TAGS)
     campaign_has_started = (
-        lifecycle.campaign_start is None
-        or lifecycle.campaign_start <= current_date
+        lifecycle.campaign_start is None or lifecycle.campaign_start <= current_date
     )
     campaign_has_ended = (
-        lifecycle.campaign_end is not None
-        and lifecycle.campaign_end < current_date
+        lifecycle.campaign_end is not None and lifecycle.campaign_end < current_date
     )
     campaign_is_configured = (
-        lifecycle.campaign_start is not None
-        or lifecycle.campaign_end is not None
+        lifecycle.campaign_start is not None or lifecycle.campaign_end is not None
     )
 
     if campaign_has_ended:
         statuses.add(LifecycleStatus.SALE_ENDED)
-    elif supplier_marks_sale or (
-        campaign_is_configured and campaign_has_started
-    ):
+    elif supplier_marks_sale or (campaign_is_configured and campaign_has_started):
         statuses.add(LifecycleStatus.SALE)
         shopify_tags.add("sale")
 

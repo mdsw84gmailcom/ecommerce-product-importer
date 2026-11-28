@@ -11,9 +11,7 @@ from ecommerce_product_importer.services.dj_shopify_mapping import (
 
 def parse_args():
     parser = ArgumentParser(
-        description=(
-            "Create a read-only Shopify mapping preview from a D&J export."
-        )
+        description=("Create a read-only Shopify mapping preview from a D&J export.")
     )
     parser.add_argument("input", type=Path, help="Path to D&J .xlsx export")
     parser.add_argument(
@@ -33,10 +31,7 @@ def main() -> None:
 
     print(f"Preview rows: {len(preview):,}")
     print(f"Unique products: {preview['Handle'].nunique():,}")
-    print(
-        "Prices ready: "
-        f"{(preview['Price Status'] == 'READY').sum():,}"
-    )
+    print(f"Prices ready: {(preview['Price Status'] == 'READY').sum():,}")
     print(
         "Prices requiring review: "
         f"{(preview['Price Status'] == 'REVIEW_REQUIRED').sum():,}"

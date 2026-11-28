@@ -51,9 +51,7 @@ def _graphql(
 def _raise_user_errors(payload: dict, mutation_name: str) -> None:
     user_errors = payload.get("userErrors") or []
     if user_errors:
-        raise RuntimeError(
-            f"{mutation_name} userErrors: {user_errors}"
-        )
+        raise RuntimeError(f"{mutation_name} userErrors: {user_errors}")
 
 
 def _resolve_runtime_variables(

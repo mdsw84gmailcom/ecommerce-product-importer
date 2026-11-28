@@ -19,6 +19,9 @@ from ecommerce_product_importer.services.shopify_sync import (
     get_access_token,
     get_shopify_config,
 )
+from ecommerce_product_importer.services.shopify_variant_media import (
+    sync_variant_media,
+)
 
 
 def main():
@@ -104,6 +107,15 @@ def main():
             print(result.status, result.product_id or "")
         except Exception as exc:
             raise SystemExit(f"FAILED_OR_PARTIAL: {plan.handle}: {exc}") from exc
+
+        if args.apply:
+            expected = {
+                str(row["Variant SKU"]): row["Variant Image"]
+                for _, row in preview[preview["Handle"] == plan.handle].iterrows()
+            }
+
+            count = sync_variant_media(shop, token, result.product_id, expected)
+            print("Verified image assignments:", count)
 
 
 if __name__ == "__main__":
