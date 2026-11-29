@@ -1,10 +1,34 @@
+import re
+import unicodedata
+
 from pathlib import PurePosixPath
 from urllib.parse import unquote, urlparse
 
 
 def image_filename(url: str) -> str:
     name = PurePosixPath(unquote(urlparse(url).path)).name
-    return name.replace("%20", "_20").replace(" ", "_20").casefold()
+    name = name.replace("%20", "_20").replace(" ", "_20").casefold()
+
+    name = re.sub(
+        r"_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?=\.)",
+        "",
+        name,
+    )
+
+    def decode_hex(match):
+        values = match.group().split("_")[1:]
+
+        if any(int(value, 16) >= 128 for value in values):
+            return bytes.fromhex("".join(values)).decode("utf-8", errors="replace")
+
+        return match.group()
+
+    name = re.sub(r"(?:_[0-9a-f]{2})+", decode_hex, name)
+    name = name.replace("_28", "(").replace("_29", ")")
+
+    name = name.replace("_2c", ",")
+    name = re.sub(r"_+(?=\.)", "", name)
+    return unicodedata.normalize("NFC", name)
 
 
 def build_variant_media_plan(product: dict, expected: dict) -> list[dict]:
