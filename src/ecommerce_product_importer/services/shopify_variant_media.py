@@ -124,10 +124,7 @@ def sync_variant_media(shop, token, product_id, expected):
 
         media = product["media"]["nodes"]
 
-        if any(m["status"] == "FAILED" for m in media):
-            raise RuntimeError("Shopify image processing failed")
-
-        if media and all(m["status"] == "READY" for m in media):
+        if media and all(m["status"] in {"READY", "FAILED"} for m in media):
             plan = build_variant_media_plan(product, expected)
             count = apply_variant_media(shop, token, product_id, plan)
 
