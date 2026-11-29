@@ -80,15 +80,6 @@ def main():
 
     handles = sorted(set(expected_by_handle) & set(live_by_handle))
 
-    failed_handles = {
-        "dj-411160",
-        "dj-411329",
-        "dj-411330",
-        "dj-411338",
-    }
-
-    handles = [h for h in handles if h in failed_handles]
-
     if args.only_handle:
         handles = [h for h in handles if h == args.only_handle]
 
