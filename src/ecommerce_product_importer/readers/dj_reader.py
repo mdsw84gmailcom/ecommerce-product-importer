@@ -5,7 +5,6 @@ from typing import Any
 
 from openpyxl import load_workbook
 
-
 REQUIRED_COLUMNS = {
     "Product name (sv)",
     "Product number",
@@ -101,6 +100,17 @@ def _split(value: Any, separator: str = ",") -> tuple[str, ...]:
     return tuple(item.strip() for item in str(value).split(separator) if item.strip())
 
 
+def _dj_tags(tags: Any, custom_tags: Any) -> tuple[str, ...]:
+    result = list(_split(tags, separator=";"))
+
+    custom = _split(_text(custom_tags).replace(";", ","))
+
+    if any(tag.casefold() == "super sale badge" for tag in custom):
+        result.append("sale")
+
+    return tuple(dict.fromkeys(result))
+
+
 def read_dj_export(file_path: Path) -> list[DJProductRow]:
     """Read a D&J Excel data export and return normalized article rows."""
     if not file_path.exists():
@@ -160,7 +170,10 @@ def read_dj_export(file_path: Path) -> list[DJProductRow]:
                     value(row, "Material technique (sv)")
                 ),
                 season=_optional_text(value(row, "Season")),
-                tags=_split(value(row, "Tags"), separator=";"),
+                tags=_dj_tags(
+                    value(row, "Tags"),
+                    value(row, "Custom Tags"),
+                ),
                 packaging_comment=_optional_text(value(row, "Packaging Comment (sv)")),
                 presentation_date=_date(value(row, "Presentation date")),
                 color=_text(value(row, "Color (sv)")),
